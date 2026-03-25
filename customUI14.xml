@@ -1,0 +1,63 @@
+<customUI xmlns="http://schemas.microsoft.com/office/2009/07/customui">
+  <ribbon startFromScratch="false">
+    <tabs>
+      <tab id="tabDocTools" label="Doc Tools">
+
+        <group id="grpFormatting" label="Formatting">
+          <button id="btnFormatInput"
+                  label="Input"
+                  imageMso="CellStyleInput"
+                  size="large"
+                  onAction="rbFormatAsInput"
+                  screentip="Format as Input (yellow)" />
+          <button id="btnFormatDecision"
+                  label="Decision"
+                  imageMso="CellStyleGood"
+                  size="large"
+                  onAction="rbFormatAsDecision"
+                  screentip="Format as Decision Variable (green)" />
+          <button id="btnFormatOutput"
+                  label="Output"
+                  imageMso="CellStyleOutput"
+                  size="large"
+                  onAction="rbFormatAsOutput"
+                  screentip="Format as Output (grey, bold, thick border)" />
+        </group>
+
+        <group id="grpUtilities" label="Utilities">
+          <button id="btnFormulaComment"
+                  label="Formula Comment"
+                  imageMso="ReviewShowAllComments"
+                  size="large"
+                  onAction="rbFormulaComment"
+                  screentip="Add formula as comment to selected cells" />
+          <button id="btnFooter"
+                  label="Footer"
+                  imageMso="HeaderFooterInsert"
+                  size="large"
+                  onAction="rbMyFooter"
+                  screentip="Add standard footer (file, sheet, date, time)" />
+          <button id="btnGridHeadings"
+                  label="Grid and Headings"
+                  imageMso="PrintGridlines"
+                  size="large"
+                  onAction="rbGridHeadings"
+                  screentip="Set standard print settings (gridlines, headings, centered)" />
+          <button id="btnListFormulas"
+                  label="List Formulas"
+                  imageMso="ShowFormulas"
+                  size="large"
+                  onAction="rbListFormulas"
+                  screentip="Create a new sheet listing all formulas on the current sheet" />
+          <button id="btnQuickMap"
+                  label="Quick Map"
+                  imageMso="ConditionalFormattingColorScalesGallery"
+                  size="large"
+                  onAction="rbQuickMap"
+                  screentip="Create a colour-coded map of the sheet (F=formula, T=text, N=number)" />
+        </group>
+
+      </tab>
+    </tabs>
+  </ribbon>
+</customUI>
