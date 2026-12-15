@@ -48,6 +48,13 @@ Private Const HEADER_FONT As String = "#2F3E4E"
 Private Const LINK_FONT As String = "#008000"
 Private Const FORMULA_FONT As String = "#000000"
 
+' Quick Map
+Private Const MAP_FORMULA_FILL As String = "#F2F2F2"
+Private Const MAP_LINK_FILL As String = "#E2F0D9"
+Private Const MAP_TEXT_FONT As String = "#808080"
+Private Const MAP_HARDCODE_FILL As String = "#F8CBAD"
+Private Const MAP_HARDCODE_FONT As String = "#C00000"
+
 '==============================================================================
 ' RIBBON CALLBACKS
 ' Each ribbon button requires a Sub with (control As IRibbonControl)
@@ -546,59 +553,251 @@ Sub ListFormulas()
 End Sub
 
 Sub QuickMap()
-' Creates a colour-coded map of the current sheet:
-'   F (red)    = Formula cells
-'   T (green)  = Text cells
-'   N (yellow) = Number cells
-' Source: http://www.j-walk.com/ss/excel/tips/tip28.htm
+' Creates a colour-coded map of the current sheet on a new sheet. Each cell
+' of the map holds a letter in the same position as the original cell:
+'   N  typed number                    cream, blue letter (like Input cells)
+'   F  formula                         light grey
+'   L  formula linking another sheet   green letter (like Colour Code)
+'   T  text                            plain, grey letter
+'   H  formula with a typed number     orange, bold - worth a look
+' A key is placed to the right of the map.
+' Based on: http://www.j-walk.com/ss/excel/tips/tip28.htm
 
     If TypeName(ActiveSheet) <> "Worksheet" Then Exit Sub
 
-    Dim formulacells As Range, TextCells As Range, NumberCells As Range
-    Dim Area As Range, mapSheet As Worksheet
+    Dim src As Worksheet, mapSheet As Worksheet
+    Dim formulaCells As Range, textCells As Range, numberCells As Range
+    Dim area As Range, cell As Range, target As Range
+    Dim hardcodeCount As Long, keyCol As Long
 
+    Set src = ActiveSheet
     On Error Resume Next
-    Set formulacells = ActiveSheet.Range("A1").SpecialCells(xlFormulas, xlNumbers + xlTextValues + xlLogical)
-    Set TextCells = ActiveSheet.Range("A1").SpecialCells(xlConstants, xlTextValues)
-    Set NumberCells = ActiveSheet.Range("A1").SpecialCells(xlConstants, xlNumbers)
+    Set formulaCells = src.Cells.SpecialCells(xlFormulas, 23)
+    Set textCells = src.Cells.SpecialCells(xlConstants, xlTextValues)
+    Set numberCells = src.Cells.SpecialCells(xlConstants, xlNumbers)
     On Error GoTo 0
 
+    If formulaCells Is Nothing And textCells Is Nothing And numberCells Is Nothing Then
+        MsgBox "This sheet is empty.", vbInformation, "Doc Tools"
+        Exit Sub
+    End If
+
     Application.ScreenUpdating = False
-    Set mapSheet = ActiveWorkbook.Worksheets.Add
+    Set mapSheet = src.Parent.Worksheets.Add(After:=src)
+    On Error Resume Next   ' name may be too long or already taken
+    mapSheet.Name = Left$("Map of " & src.Name, 31)
+    On Error GoTo 0
+    ActiveWindow.DisplayGridlines = True
     With mapSheet.Cells
         .ColumnWidth = 2
         .Font.Size = 8
         .HorizontalAlignment = xlCenter
     End With
 
-    If Not formulacells Is Nothing Then
-        For Each Area In formulacells.Areas
-            With mapSheet.Range(Area.Address)
-                .Value = "F"
-                .Interior.ColorIndex = 3
-            End With
-        Next Area
+    If Not textCells Is Nothing Then
+        For Each area In textCells.Areas
+            MapStyle mapSheet.Range(area.Address), "T"
+        Next area
     End If
 
-    If Not TextCells Is Nothing Then
-        For Each Area In TextCells.Areas
-            With mapSheet.Range(Area.Address)
-                .Value = "T"
-                .Interior.ColorIndex = 4
-            End With
-        Next Area
+    If Not numberCells Is Nothing Then
+        For Each area In numberCells.Areas
+            MapStyle mapSheet.Range(area.Address), "N"
+        Next area
     End If
 
-    If Not NumberCells Is Nothing Then
-        For Each Area In NumberCells.Areas
-            With mapSheet.Range(Area.Address)
-                .Value = "N"
-                .Interior.ColorIndex = 6
-            End With
-        Next Area
+    ' Formulas are checked one by one: each can be F, L or H.
+    If Not formulaCells Is Nothing Then
+        For Each cell In formulaCells.Cells
+            Set target = mapSheet.Range(cell.Address)
+            If FormulaHasHardcode(cell.Formula) Then
+                MapStyle target, "H"
+                hardcodeCount = hardcodeCount + 1
+            ElseIf InStr(cell.Formula, "!") > 0 Then
+                MapStyle target, "L"
+            Else
+                MapStyle target, "F"
+            End If
+        Next cell
     End If
+
+    ' Key, two columns to the right of the last used column
+    keyCol = src.UsedRange.Column + src.UsedRange.Columns.Count + 1
+    With mapSheet
+        .Cells(1, keyCol).Value = "Key"
+        .Cells(1, keyCol).Font.Bold = True
+        AddKeyRow mapSheet, 2, keyCol, "N", "Typed number"
+        AddKeyRow mapSheet, 3, keyCol, "F", "Formula"
+        AddKeyRow mapSheet, 4, keyCol, "L", "Link to another sheet"
+        AddKeyRow mapSheet, 5, keyCol, "T", "Text"
+        AddKeyRow mapSheet, 6, keyCol, "H", "Number typed inside a formula"
+        .Columns(keyCol + 1).ColumnWidth = 30
+    End With
+
     Application.ScreenUpdating = True
+
+    If hardcodeCount > 0 Then
+        MsgBox hardcodeCount & " formula(s) have a number typed into them (orange H)." & vbCrLf & _
+               "Consider moving each number into its own input cell.", _
+               vbInformation, "Doc Tools"
+    End If
 End Sub
+
+Private Sub MapStyle(rng As Range, code As String)
+    rng.Value = code
+    Select Case code
+        Case "N"
+            rng.Interior.Color = HexRGB(INPUT_FILL)
+            rng.Font.Color = HexRGB(INPUT_FONT)
+        Case "F"
+            rng.Interior.Color = HexRGB(MAP_FORMULA_FILL)
+            rng.Font.Color = HexRGB(FORMULA_FONT)
+        Case "L"
+            rng.Interior.Color = HexRGB(MAP_LINK_FILL)
+            rng.Font.Color = HexRGB(LINK_FONT)
+        Case "T"
+            rng.Font.Color = HexRGB(MAP_TEXT_FONT)
+        Case "H"
+            rng.Interior.Color = HexRGB(MAP_HARDCODE_FILL)
+            rng.Font.Color = HexRGB(MAP_HARDCODE_FONT)
+            rng.Font.Bold = True
+    End Select
+End Sub
+
+Private Sub AddKeyRow(ws As Worksheet, r As Long, c As Long, code As String, description As String)
+    MapStyle ws.Cells(r, c), code
+    With ws.Cells(r, c + 1)
+        .Value = description
+        .HorizontalAlignment = xlLeft
+    End With
+End Sub
+
+Private Function FormulaHasHardcode(ByVal f As String) As Boolean
+' True when a formula contains a typed number that should probably live in
+' its own input cell. Ignored, so it doesn't cry wolf:
+'   - digits that are part of a cell reference or name (A1, $B$2, LOG10, Q2Sales)
+'   - text in quotes, sheet names in quotes, anything in [brackets]
+'   - row ranges like 1:1
+'   - the numbers 0, 1, 12 and 100, and powers (^2)
+'   - arguments of structural functions such as ROUND(x, 2) or INDEX(r, 3)
+    Const STRUCTURAL As String = "|ROUND|ROUNDUP|ROUNDDOWN|MROUND|TRUNC|INT|" & _
+        "VLOOKUP|HLOOKUP|XLOOKUP|XMATCH|MATCH|INDEX|OFFSET|" & _
+        "LEFT|RIGHT|MID|DATE|EDATE|EOMONTH|WEEKDAY|WORKDAY|NETWORKDAYS|" & _
+        "LARGE|SMALL|RANK|RANK.EQ|RANK.AVG|PERCENTILE|PERCENTILE.INC|QUARTILE|QUARTILE.INC|" & _
+        "SUBTOTAL|AGGREGATE|TAKE|DROP|SEQUENCE|SORT|SORTBY|CHOOSECOLS|CHOOSEROWS|"
+
+    Dim i As Long, j As Long, n As Long, depth As Long, nest As Long
+    Dim ch As String, prevCh As String, prevTok As String, tok As String
+    Dim ident As String, fn As String
+    Dim stack() As String
+    ReDim stack(0 To 16)
+
+    n = Len(f)
+    i = 2                      ' skip the leading =
+    Do While i <= n
+        ch = Mid$(f, i, 1)
+        Select Case ch
+            Case """"          ' text in quotes ("" is an escaped quote)
+                i = i + 1
+                Do While i <= n
+                    If Mid$(f, i, 1) = """" Then
+                        If Mid$(f, i + 1, 1) = """" Then i = i + 1 Else Exit Do
+                    End If
+                    i = i + 1
+                Loop
+                ident = ""
+            Case "'"           ' quoted sheet name ('' is an escaped quote)
+                i = i + 1
+                Do While i <= n
+                    If Mid$(f, i, 1) = "'" Then
+                        If Mid$(f, i + 1, 1) = "'" Then i = i + 1 Else Exit Do
+                    End If
+                    i = i + 1
+                Loop
+                ident = ""
+            Case "["           ' structured references, external workbooks
+                nest = 1
+                Do While i < n And nest > 0
+                    i = i + 1
+                    Select Case Mid$(f, i, 1)
+                        Case "[": nest = nest + 1
+                        Case "]": nest = nest - 1
+                    End Select
+                Loop
+                ident = ""
+            Case "("
+                depth = depth + 1
+                If depth > UBound(stack) Then ReDim Preserve stack(0 To depth * 2)
+                fn = UCase$(ident)
+                fn = Replace(Replace(fn, "_XLFN.", ""), "_XLWS.", "")
+                stack(depth) = fn
+                ident = ""
+            Case ")"
+                If depth > 0 Then depth = depth - 1
+                ident = ""
+            Case Else
+                If i > 1 Then prevCh = Mid$(f, i - 1, 1) Else prevCh = ""
+                If IsDigitStart(f, i) And Not (prevCh Like "[A-Za-z0-9_$.:\]") Then
+                    ' a number literal: read all of it
+                    j = i
+                    Do While j <= n
+                        If Not (Mid$(f, j, 1) Like "[0-9.]") Then Exit Do
+                        j = j + 1
+                    Loop
+                    tok = Mid$(f, i, j - i)
+                    prevTok = PrevNonSpace(f, i)
+                    If Mid$(f, j, 1) = ":" Then
+                        ' row range such as 1:5 - not a number
+                    ElseIf IsHarmlessNumber(tok) Then
+                        ' 0, 1, 12, 100
+                    ElseIf prevTok = "^" Then
+                        ' a power such as ^2
+                    ElseIf (prevTok = "," Or prevTok = "(") And depth > 0 Then
+                        If InStr(STRUCTURAL, "|" & stack(depth) & "|") = 0 Then
+                            FormulaHasHardcode = True
+                            Exit Function
+                        End If
+                    Else
+                        FormulaHasHardcode = True
+                        Exit Function
+                    End If
+                    i = j - 1
+                    ident = ""
+                ElseIf ch Like "[A-Za-z0-9_.\]" Then
+                    ident = ident & ch
+                Else
+                    ident = ""
+                End If
+        End Select
+        i = i + 1
+    Loop
+End Function
+
+Private Function IsDigitStart(f As String, i As Long) As Boolean
+    Dim ch As String
+    ch = Mid$(f, i, 1)
+    If ch Like "[0-9]" Then
+        IsDigitStart = True
+    ElseIf ch = "." Then
+        IsDigitStart = (Mid$(f, i + 1, 1) Like "[0-9]")
+    End If
+End Function
+
+Private Function PrevNonSpace(f As String, i As Long) As String
+    Dim k As Long
+    For k = i - 1 To 1 Step -1
+        If Mid$(f, k, 1) <> " " Then
+            PrevNonSpace = Mid$(f, k, 1)
+            Exit Function
+        End If
+    Next k
+End Function
+
+Private Function IsHarmlessNumber(tok As String) As Boolean
+    Dim v As Double
+    v = Val(tok)
+    IsHarmlessNumber = (v = 0 Or v = 1 Or v = 12 Or v = 100)
+End Function
 
 '==============================================================================
 ' USER-DEFINED FUNCTIONS

@@ -145,12 +145,26 @@ Click to apply standard print settings to the active sheet. Sets gridlines on, r
 Click to create a new sheet in the current workbook listing every formula on the active sheet. The new sheet shows the cell address, formula text, and current value for each formula cell. Column widths are auto-fitted.
 
 **Quick Map**
-Click to create a new sheet showing a colour-coded overview of the active sheet. Each cell is marked with a letter and colour:
-- **F** (red) — formula cells
-- **T** (green) — text constant cells
-- **N** (yellow) — numeric constant cells
+Click to create a new sheet showing a colour-coded map of the active sheet. Each cell is marked with a letter in the same position as the original, and a key sits to the right of the map:
 
-Useful for quickly understanding the structure of an unfamiliar spreadsheet.
+| Letter | Means | Looks like |
+|---|---|---|
+| **N** | Typed number | Cream, blue letter (like Input cells) |
+| **F** | Formula | Light grey |
+| **L** | Formula linking to another sheet or workbook | Pale green, green letter |
+| **T** | Text | Plain, grey letter |
+| **H** | Formula with a number typed into it, e.g. `=B4*1.05` | **Orange, bold** |
+
+**H** is the one to look at. A number typed into a formula doesn't update when
+you change your inputs, so the model silently keeps the old value. Move the
+number into its own input cell and point the formula at it.
+
+To avoid false alarms, H ignores 0, 1, 12 and 100, powers like `^2`, digits
+inside references and names (`A1`, `LOG10`), text in quotes, and arguments of
+structural functions such as `ROUND(x, 2)`, `INDEX(range, 3)`,
+`VLOOKUP(..., 3, FALSE)` and `DATE(2026, 1, 1)`.
+
+Useful for checking your own model before you send it, or for understanding an unfamiliar spreadsheet.
 
 ---
 
