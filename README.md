@@ -8,9 +8,14 @@
 
 | Feature | Details |
 |---|---|
-| Format as Input | Yellow background with borders — marks hardcoded input cells |
-| Format as Decision | Green background with borders — marks decision variable cells |
-| Format as Output | Grey background, bold, thick borders — marks calculated output cells |
+| Input | Cream fill, blue font, gold bar on the left — marks hardcoded inputs |
+| Output | Blue-grey fill, bold, slate bar on the left — marks key results (bolds the row label too) |
+| Decision | Pale green fill, green bar on the left — marks decision variables (e.g. Solver) |
+| Section Header | Blue-grey band with bold slate text across a header row |
+| Total | Thin line above, double line below |
+| Clean Labels | Resets label cells to plain, left-aligned text |
+| Colour Code | Typed numbers blue, cross-sheet links green, other formulas black |
+| Number Format | Money, Rate/Price, Count and Percent formats; negatives in parentheses, zeros as – |
 | Formula Comment | Adds each cell's formula as a comment — useful for documentation |
 | Footer | Applies a standard footer: filename/sheet, username, date/time |
 | Grid and Headings | Sets print settings: gridlines, row/column headings, centered |
@@ -73,15 +78,54 @@ Follow the same steps as Option A above.
 
 ### Formatting Buttons
 
-All three formatting buttons work on whatever cells are currently selected.
+Every formatting button works on the cells you select — nothing guesses which
+cells are inputs or outputs. Select, then click. Formatting buttons keep your
+workbook's font; they only change fill, font colour, bold and borders.
 
 | Button | Shortcut | Effect |
 |---|---|---|
-| Input | Ctrl+Shift+I | Yellow background, thin borders on all sides |
-| Decision | Ctrl+Shift+D | Green background, thin borders on all sides |
-| Output | Ctrl+Shift+O | Grey background, bold text, thick borders on all sides |
+| Input | Ctrl+Shift+I | Fill `#FFF9E6`, font `#2F5597`, right-aligned. Thick gold (`#F4B400`) bar on the left; thin `#F3E3B3` lines elsewhere |
+| Output | Ctrl+Shift+O | Fill `#E7ECF1`, bold black font. Thick slate (`#2F3E4E`) bar on the left; thin `#C9D3DD` lines elsewhere. Also bolds the row label (the nearest text cell to the left) |
+| Decision | Ctrl+Shift+D | Fill `#E2EFDA`, font `#375623`. Thick green (`#548235`) bar on the left |
+| Section Header | — | Fill `#D6DEE6`, bold `#2F3E4E` font. Select the header row across the label **and** value columns |
+| Total | — | Thin line above, double line below. Fill and font are left alone |
+| Clean Labels | — | Removes fill, borders, bold, italic and colour; left-aligns; trims stray spaces from typed text |
 
-Simply select one or more cells, then click the button (or use the keyboard shortcut).
+**Tip:** select a whole block of inputs (e.g. `C4:C12`) and click once, so the
+gold bar runs down the block unbroken. Hold Ctrl to select several blocks — each
+gets its own bar.
+
+On a Mac, macro shortcuts use **Option+Cmd** instead of Ctrl+Shift.
+
+> Like all macros, these can't be undone with Ctrl+Z. Clean Labels is the quickest way to start a cell over.
+
+### Colour Code
+
+Select a range and click **Colour Code**. Font colours follow the usual modelling convention:
+
+| Cell holds | Font colour |
+|---|---|
+| A typed number (hardcoded input) | Blue `#2F5597` |
+| A formula pointing at another sheet or workbook | Green `#008000` |
+| Any other formula | Black |
+
+Text and empty cells are left alone.
+
+### Number Format
+
+Pick a format from the **Number Format** menu. All four put negatives in
+parentheses and show zero as a dash, and positives get a trailing space so they
+line up with the parentheses.
+
+| Menu item | Use for | Shows |
+|---|---|---|
+| Money | Dollar amounts | `$1,235` `($1,235)` `–` |
+| Rate / Price | Unit prices, hourly rates | `$12.50` `($12.50)` `–` |
+| Count | Units, headcount | `1,235` `(1,235)` `–` |
+| Percent | Growth, margins | `12.5%` `(12.5%)` `–` |
+
+The `$` sits right next to the number, unlike Excel's Accounting format, which
+pushes it to the left edge of the cell.
 
 ### Utility Buttons
 
