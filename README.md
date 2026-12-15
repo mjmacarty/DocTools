@@ -11,7 +11,7 @@
 | Input | Cream fill, blue font, gold bar on the left — marks hardcoded inputs |
 | Output | Blue-gray fill, bold, slate bar on the left — marks key results (bolds the row label too) |
 | Decision | Pale green fill, green bar on the left — marks decision variables (e.g. Solver) |
-| Section Header | Blue-gray band with bold slate text across a header row |
+| Section Header | Dark slate band with bold white text across a header row |
 | Total | Thin line above, double line below |
 | Clean Labels | Resets label cells to plain, left-aligned text |
 | Color Code | Typed numbers blue, cross-sheet links green, other formulas black |
@@ -97,9 +97,9 @@ workbook's font; they only change fill, font color, bold and borders.
 | Button | Shortcut | Effect |
 |---|---|---|
 | Input | Ctrl+Shift+I | Fill `#FFF9E6`, font `#2F5597`, right-aligned. Thick gold (`#F4B400`) bar on the left; thin `#F3E3B3` lines elsewhere |
-| Output | Ctrl+Shift+O | Fill `#E7ECF1`, bold black font. Thick slate (`#2F3E4E`) bar on the left; thin `#C9D3DD` lines elsewhere. Also bolds the row label (the nearest text cell to the left) |
+| Output | Ctrl+Shift+O | Fill `#E7ECF1`, bold black font, right-aligned. Thick slate (`#2F3E4E`) bar on the left; thin `#C9D3DD` lines elsewhere. Also bolds the row label (the nearest text cell to the left) |
 | Decision | Ctrl+Shift+D | Fill `#E2EFDA`, font `#375623`. Thick green (`#548235`) bar on the left |
-| Section Header | — | Fill `#D6DEE6`, bold `#2F3E4E` font. Select the header row across the label **and** value columns |
+| Section Header | — | Fill `#2F3E4E`, bold white font. Select the header row across the label **and** value columns, or select just one cell and the band stretches across the surrounding table. Cells are never merged |
 | Total | — | Thin line above, double line below. Fill and font are left alone |
 | Clean Labels | — | Removes fill, borders, bold, italic and color; left-aligns; trims stray spaces from typed text |
 
@@ -118,10 +118,10 @@ Click any single cell and click **Color Code** to color the whole sheet, or sele
 | Cell holds | Font color |
 |---|---|
 | A typed number (hardcoded input) | Blue `#2F5597` |
-| A formula pointing at another sheet or workbook | Green `#008000` |
+| A formula pointing at another sheet or workbook, including through a named cell that lives on another sheet (`=GrowthRate`) | Green `#008000` |
 | Any other formula | Black |
 
-Text and empty cells are left alone.
+Text and empty cells are left alone, and so are Section Header bands, so their white text stays readable.
 
 ### Number Format
 
@@ -193,7 +193,7 @@ Click to create a new sheet showing a color-coded map of the active sheet. Each 
 |---|---|---|
 | **N** | Typed number | Cream, blue letter (like Input cells) |
 | **F** | Formula | Light gray |
-| **L** | Formula linking to another sheet or workbook | Pale green, green letter |
+| **L** | Formula linking to another sheet or workbook (directly or through a name) | Pale green, green letter |
 | **T** | Text | Plain, gray letter |
 | **H** | Formula with a number typed into it, e.g. `=B4*1.05` | **Orange, bold** |
 

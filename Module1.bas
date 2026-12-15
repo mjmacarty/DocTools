@@ -42,8 +42,8 @@ Private Const DECISION_FONT As String = "#375623"
 Private Const DECISION_BAR As String = "#548235"
 Private Const DECISION_LINE As String = "#C6E0B4"
 
-Private Const HEADER_FILL As String = "#D6DEE6"
-Private Const HEADER_FONT As String = "#2F3E4E"
+Private Const HEADER_FILL As String = "#2F3E4E"
+Private Const HEADER_FONT As String = "#FFFFFF"
 
 Private Const LINK_FONT As String = "#008000"
 Private Const FORMULA_FONT As String = "#000000"
@@ -164,6 +164,7 @@ Attribute FormatAsOutput.VB_ProcData.VB_Invoke_Func = "O\n14"
     Dim area As Range
     For Each area In Selection.Areas
         ApplyBarStyle area, OUTPUT_FILL, OUTPUT_FONT, True, OUTPUT_BAR, OUTPUT_LINE
+        area.HorizontalAlignment = xlRight
         BoldRowLabels area
     Next area
 
@@ -198,14 +199,23 @@ End Sub
 
 Sub FormatAsSectionHeader()
 '
-' Section header band. Select the header row across the label and value
-' columns, e.g. A5:D5. Fill and bold slate font; no borders.
+' Section header band: dark slate fill, bold white text, no borders.
+' Select the header row across the label and value columns, e.g. B5:E5.
+' With one cell selected, the band stretches across the surrounding table
+' (the block Excel picks with Ctrl+A). Cells are never merged.
 '
     If Not SelectionIsRange() Then Exit Sub
     On Error GoTo Failed
     Application.ScreenUpdating = False
 
-    With Selection
+    Dim band As Range
+    If Selection.Cells.CountLarge = 1 Then
+        Set band = Intersect(ActiveCell.EntireRow, ActiveCell.CurrentRegion)
+    Else
+        Set band = Selection
+    End If
+
+    With band
         .Interior.Color = HexRGB(HEADER_FILL)
         .Font.Bold = True
         .Font.Color = HexRGB(HEADER_FONT)
@@ -295,7 +305,8 @@ Sub ColorCode()
 '
 ' Sets font color by what each cell holds:
 '   typed numbers            blue  (#2F5597)
-'   formulas to other sheets green (#008000) - any formula with ! or [
+'   links to other sheets    green (#008000) - a sheet reference (Sheet2!A1)
+'                            or a name that lives on another sheet
 '   all other formulas       black
 ' Text and empty cells are left alone.
 ' With one cell selected it colors the whole sheet; with a range selected,
@@ -304,7 +315,7 @@ Sub ColorCode()
     If Not SelectionIsRange() Then Exit Sub
     On Error GoTo Failed
 
-    Dim used As Range, cell As Range
+    Dim used As Range, cell As Range, links As Collection, headerFill As Long
     If Selection.Cells.CountLarge = 1 Then
         Set used = ActiveSheet.UsedRange
     Else
@@ -312,10 +323,15 @@ Sub ColorCode()
     End If
     If used Is Nothing Then Exit Sub
 
+    Set links = OtherSheetNames(ActiveSheet)
+    headerFill = HexRGB(HEADER_FILL)
+
     Application.ScreenUpdating = False
     For Each cell In used.Cells
-        If cell.HasFormula Then
-            If InStr(cell.Formula, "!") > 0 Or InStr(cell.Formula, "[") > 0 Then
+        If cell.Interior.Color = headerFill Then
+            ' section header band: keep its white text
+        ElseIf cell.HasFormula Then
+            If IsLinkFormula(cell.Formula, links) Then
                 cell.Font.Color = HexRGB(LINK_FONT)
             Else
                 cell.Font.Color = HexRGB(FORMULA_FONT)
@@ -439,6 +455,99 @@ Private Function HexRGB(hexColor As String) As Long
     HexRGB = RGB(CLng("&H" & Mid$(h, 1, 2)), _
                  CLng("&H" & Mid$(h, 3, 2)), _
                  CLng("&H" & Mid$(h, 5, 2)))
+End Function
+
+Private Function IsLinkFormula(ByVal f As String, links As Collection) As Boolean
+' True when a formula pulls from another sheet or workbook: either a sheet
+' reference (Sheet2!A1, [Book.xlsx]Sheet1!A1) or a name from OtherSheetNames.
+    Dim item As Variant
+    If InStr(f, "!") > 0 Then
+        IsLinkFormula = True
+        Exit Function
+    End If
+    For Each item In links
+        If FormulaUsesName(f, CStr(item)) Then
+            IsLinkFormula = True
+            Exit Function
+        End If
+    Next item
+End Function
+
+Private Function OtherSheetNames(ws As Worksheet) As Collection
+' The names a formula on ws could use that point to a different sheet or
+' workbook. Names holding a constant (TaxRate = 0.21) are not links.
+    Dim result As New Collection, nm As Name, rng As Range
+    Dim shortName As String, p As Long
+    For Each nm In ws.Parent.Names
+        If nm.Visible And InStr(nm.Name, "_xlnm.") = 0 _
+                      And InStr(nm.Name, "_FilterDatabase") = 0 Then
+            shortName = nm.Name
+            p = InStr(shortName, "!")
+            If p > 0 Then
+                ' A sheet-level name is used without its prefix only on its
+                ' own sheet; elsewhere it carries "!" and is caught anyway.
+                If nm.Parent.Name = ws.Name Then
+                    shortName = Mid$(shortName, p + 1)
+                Else
+                    shortName = ""
+                End If
+            End If
+
+            If Len(shortName) > 0 Then
+                Set rng = Nothing
+                On Error Resume Next
+                Set rng = nm.RefersToRange
+                On Error GoTo 0
+                If rng Is Nothing Then
+                    If InStr(nm.RefersTo, "[") > 0 Then result.Add shortName
+                ElseIf rng.Worksheet.Name <> ws.Name _
+                    Or rng.Worksheet.Parent.Name <> ws.Parent.Name Then
+                    result.Add shortName
+                End If
+            End If
+        End If
+    Next nm
+    Set OtherSheetNames = result
+End Function
+
+Private Function FormulaUsesName(ByVal f As String, ByVal nameText As String) As Boolean
+' True if nameText appears in the formula as a whole name, outside quoted
+' text. "Rate" does not match inside "TaxRate" or "Rate2".
+    Dim uf As String, un As String, p As Long, beforeCh As String, afterCh As String
+    uf = UCase$(BlankQuotedText(f))
+    un = UCase$(nameText)
+    p = InStr(1, uf, un)
+    Do While p > 0
+        If p > 1 Then beforeCh = Mid$(uf, p - 1, 1) Else beforeCh = ""
+        afterCh = Mid$(uf, p + Len(un), 1)
+        If Not (beforeCh Like "[A-Z0-9_.\]") And Not (afterCh Like "[A-Z0-9_.\(]") Then
+            FormulaUsesName = True
+            Exit Function
+        End If
+        p = InStr(p + 1, uf, un)
+    Loop
+End Function
+
+Private Function BlankQuotedText(ByVal f As String) As String
+' Replaces the inside of "quoted text" and [brackets] with spaces, so words
+' in text strings and table columns (Table1[Rate]) are never mistaken for
+' names.
+    Dim i As Long, inQuotes As Boolean, nest As Long, ch As String
+    For i = 1 To Len(f)
+        ch = Mid$(f, i, 1)
+        If ch = """" And nest = 0 Then
+            inQuotes = Not inQuotes
+        ElseIf inQuotes Then
+            Mid$(f, i, 1) = " "
+        ElseIf ch = "[" Then
+            nest = nest + 1
+        ElseIf ch = "]" Then
+            If nest > 0 Then nest = nest - 1
+        ElseIf nest > 0 Then
+            Mid$(f, i, 1) = " "
+        End If
+    Next i
+    BlankQuotedText = f
 End Function
 
 Private Function SelectionIsRange() As Boolean
@@ -807,9 +916,10 @@ Sub QuickMap()
     Dim src As Worksheet, mapSheet As Worksheet
     Dim formulaCells As Range, textCells As Range, numberCells As Range
     Dim area As Range, cell As Range, target As Range
-    Dim hardcodeCount As Long, keyCol As Long
+    Dim hardcodeCount As Long, keyCol As Long, links As Collection
 
     Set src = ActiveSheet
+    Set links = OtherSheetNames(src)
     On Error Resume Next
     Set formulaCells = src.Cells.SpecialCells(xlFormulas, 23)
     Set textCells = src.Cells.SpecialCells(xlConstants, xlTextValues)
@@ -852,7 +962,7 @@ Sub QuickMap()
             If FormulaHasHardcode(cell.Formula) Then
                 MapStyle target, "H"
                 hardcodeCount = hardcodeCount + 1
-            ElseIf InStr(cell.Formula, "!") > 0 Then
+            ElseIf IsLinkFormula(cell.Formula, links) Then
                 MapStyle target, "L"
             Else
                 MapStyle target, "F"
