@@ -9,14 +9,14 @@ Attribute VB_Name = "Module1"
 '
 ' Styles
 '   Input          cream fill, blue font, gold bar on the left
-'   Output         pale blue-grey fill, bold black font, slate bar on the left;
+'   Output         pale blue-gray fill, bold black font, slate bar on the left;
 '                  the row label to the left is bolded too
 '   Decision       pale green fill, green font, green bar on the left
-'   Section Header blue-grey band, bold slate font
+'   Section Header blue-gray band, bold slate font
 '   Total          thin line above, double line below
-'   Clean Labels   strips fill, borders and colour from label cells
+'   Clean Labels   strips fill, borders and color from label cells
 '
-' Colour code (font colours)
+' Color code (font colors)
 '   hardcoded numbers  #2F5597 blue
 '   cross-sheet links  #008000 green
 '   other formulas     black
@@ -153,7 +153,7 @@ End Sub
 Sub FormatAsOutput()
 Attribute FormatAsOutput.VB_ProcData.VB_Invoke_Func = "O\n14"
 '
-' Key results: pale blue-grey fill, bold black font, slate bar on the left.
+' Key results: pale blue-gray fill, bold black font, slate bar on the left.
 ' Also bolds the row label (the nearest text cell to the left in each row).
 ' Keyboard Shortcut: Ctrl+Shift+O
 '
@@ -248,7 +248,7 @@ End Sub
 Sub CleanLabels()
 '
 ' Resets label cells to plain text: no fill, no borders, automatic font
-' colour, not bold or italic, left-aligned. Trims stray spaces from typed
+' color, not bold or italic, left-aligned. Trims stray spaces from typed
 ' text (formulas are left untouched). The workbook font is kept.
 '
     If Not SelectionIsRange() Then Exit Sub
@@ -289,21 +289,27 @@ Failed:
 End Sub
 
 '==============================================================================
-' COLOUR CODE AND NUMBER FORMATS
+' COLOR CODE AND NUMBER FORMATS
 '==============================================================================
 Sub ColorCode()
 '
-' Sets font colour by what each selected cell holds:
+' Sets font color by what each cell holds:
 '   typed numbers            blue  (#2F5597)
 '   formulas to other sheets green (#008000) - any formula with ! or [
 '   all other formulas       black
 ' Text and empty cells are left alone.
+' With one cell selected it colors the whole sheet; with a range selected,
+' just that range.
 '
     If Not SelectionIsRange() Then Exit Sub
     On Error GoTo Failed
 
     Dim used As Range, cell As Range
-    Set used = Intersect(Selection, ActiveSheet.UsedRange)
+    If Selection.Cells.CountLarge = 1 Then
+        Set used = ActiveSheet.UsedRange
+    Else
+        Set used = Intersect(Selection, ActiveSheet.UsedRange)
+    End If
     If used Is Nothing Then Exit Sub
 
     Application.ScreenUpdating = False
@@ -382,7 +388,7 @@ End Function
 Private Sub ApplyBarStyle(rng As Range, fillHex As String, fontHex As String, _
                           isBold As Boolean, barHex As String, lineHex As String)
 ' Fill + font, thin light borders all round and inside, then a thick
-' coloured bar down the left edge of the block.
+' colored bar down the left edge of the block.
     rng.Borders.LineStyle = xlNone   ' clear any earlier style first
 
     rng.Interior.Color = HexRGB(fillHex)
@@ -427,7 +433,7 @@ Private Sub BoldRowLabels(area As Range)
 End Sub
 
 Private Function HexRGB(hexColor As String) As Long
-' "#RRGGBB" -> VBA colour value
+' "#RRGGBB" -> VBA color value
     Dim h As String
     h = Replace(hexColor, "#", "")
     HexRGB = RGB(CLng("&H" & Mid$(h, 1, 2)), _
@@ -454,7 +460,7 @@ End Sub
 '==============================================================================
 Sub InsertLegend()
 '
-' Inserts a key to the colour system at the selected cell: a styled sample
+' Inserts a key to the color system at the selected cell: a styled sample
 ' cell and a description for each cell type. The Decision row is included
 ' only when the sheet has Decision-styled cells.
 '
@@ -508,7 +514,7 @@ Private Sub AddLegendRow(sample As Range, kind As String, description As String)
 End Sub
 
 Private Function SheetUsesFill(ws As Worksheet, fillHex As String) As Boolean
-' True if any typed number on the sheet has this fill colour.
+' True if any typed number on the sheet has this fill color.
 ' Decision cells hold typed numbers, so only those are checked (fast).
     Dim numbers As Range, cell As Range, target As Long
     target = HexRGB(fillHex)
@@ -786,12 +792,12 @@ Sub ListFormulas()
 End Sub
 
 Sub QuickMap()
-' Creates a colour-coded map of the current sheet on a new sheet. Each cell
+' Creates a color-coded map of the current sheet on a new sheet. Each cell
 ' of the map holds a letter in the same position as the original cell:
 '   N  typed number                    cream, blue letter (like Input cells)
-'   F  formula                         light grey
-'   L  formula linking another sheet   green letter (like Colour Code)
-'   T  text                            plain, grey letter
+'   F  formula                         light gray
+'   L  formula linking another sheet   green letter (like Color Code)
+'   T  text                            plain, gray letter
 '   H  formula with a typed number     orange, bold - worth a look
 ' A key is placed to the right of the map.
 ' Based on: http://www.j-walk.com/ss/excel/tips/tip28.htm

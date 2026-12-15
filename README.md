@@ -9,21 +9,21 @@
 | Feature | Details |
 |---|---|
 | Input | Cream fill, blue font, gold bar on the left — marks hardcoded inputs |
-| Output | Blue-grey fill, bold, slate bar on the left — marks key results (bolds the row label too) |
+| Output | Blue-gray fill, bold, slate bar on the left — marks key results (bolds the row label too) |
 | Decision | Pale green fill, green bar on the left — marks decision variables (e.g. Solver) |
-| Section Header | Blue-grey band with bold slate text across a header row |
+| Section Header | Blue-gray band with bold slate text across a header row |
 | Total | Thin line above, double line below |
 | Clean Labels | Resets label cells to plain, left-aligned text |
-| Colour Code | Typed numbers blue, cross-sheet links green, other formulas black |
+| Color Code | Typed numbers blue, cross-sheet links green, other formulas black |
 | Number Format | Money, Rate/Price, Count and Percent formats; negatives in parentheses, zeros as – |
-| Legend | Inserts a key to the colour system at the selected cell |
+| Legend | Inserts a key to the color system at the selected cell |
 | Paste Names | Lists every named range at the selected cell, with live values |
 | Sheet Setup | Gridlines off, spacer column A, panes frozen at the selected cell |
 | Formula Comment | Adds each cell's formula as a comment — useful for documentation |
 | Footer | Applies a standard footer: filename/sheet, username, date/time |
 | Grid and Headings | Sets print settings: gridlines, row/column headings, centered |
 | List Formulas | Creates a new sheet listing all formulas on the current sheet |
-| Quick Map | Creates a colour-coded sheet map and flags numbers typed into formulas |
+| Quick Map | Creates a color-coded sheet map and flags numbers typed into formulas |
 | Formula Functions | Worksheet functions: GetFormula, GetFormulaT, GetFormulaD, ShowFormula |
 | Cross-platform | Works on Excel for Windows and Mac (Excel 365) |
 
@@ -67,9 +67,10 @@ Use this option if you want to inspect, modify, or repackage the code yourself.
 3. Open `DocTools.xlam` in RibbonX Editor
 4. Click **Insert → Office 2010+ Custom UI Part**
 5. Paste the contents of `customUI14.xml` into the editor
-6. Click **Validate** — should show no errors
-7. Click **Save**
-8. Close RibbonX Editor
+6. With the custom UI part selected, click **Insert Icons…** and choose the three files in the `icons/` folder (`icoInput.png`, `icoOutput.png`, `icoDecision.png`). Keep their file names: the ribbon finds each icon by name
+7. Click **Validate** — should show no errors
+8. Click **Save**
+9. Close RibbonX Editor
 
 ### Step 3: Install the add-in
 
@@ -79,20 +80,19 @@ Follow the same steps as Option A above.
 
 ## How to Use
 
-The **Doc Tools** tab has four groups. Large buttons are the everyday ones.
+The **Doc Tools** tab has three groups. Large buttons are the everyday ones.
 
 | Group | Large | Small |
 |---|---|---|
-| Format | Input, Output | Decision, Section Header, Total, Clean Labels |
-| Numbers | Colour Code, Number Format | |
-| Document | Quick Map | Legend, Paste Names, List Formulas, Formula Comment |
+| Format | Input, Output, Number Format | Decision, Section Header, Total, Color Code, Clean Labels |
+| Document | Formula Comment, Quick Map | Legend, Paste Names, List Formulas |
 | Sheet | | Sheet Setup, Footer, Grid and Headings |
 
 ### Formatting Buttons
 
 Every formatting button works on the cells you select — nothing guesses which
 cells are inputs or outputs. Select, then click. Formatting buttons keep your
-workbook's font; they only change fill, font colour, bold and borders.
+workbook's font; they only change fill, font color, bold and borders.
 
 | Button | Shortcut | Effect |
 |---|---|---|
@@ -101,7 +101,7 @@ workbook's font; they only change fill, font colour, bold and borders.
 | Decision | Ctrl+Shift+D | Fill `#E2EFDA`, font `#375623`. Thick green (`#548235`) bar on the left |
 | Section Header | — | Fill `#D6DEE6`, bold `#2F3E4E` font. Select the header row across the label **and** value columns |
 | Total | — | Thin line above, double line below. Fill and font are left alone |
-| Clean Labels | — | Removes fill, borders, bold, italic and colour; left-aligns; trims stray spaces from typed text |
+| Clean Labels | — | Removes fill, borders, bold, italic and color; left-aligns; trims stray spaces from typed text |
 
 **Tip:** select a whole block of inputs (e.g. `C4:C12`) and click once, so the
 gold bar runs down the block unbroken. Hold Ctrl to select several blocks — each
@@ -111,11 +111,11 @@ On a Mac, macro shortcuts use **Option+Cmd** instead of Ctrl+Shift.
 
 > Like all macros, these can't be undone with Ctrl+Z. Clean Labels is the quickest way to start a cell over.
 
-### Colour Code
+### Color Code
 
-Select a range and click **Colour Code**. Font colours follow the usual modelling convention:
+Click any single cell and click **Color Code** to color the whole sheet, or select a range to color just that range. Font colors follow the usual modeling convention:
 
-| Cell holds | Font colour |
+| Cell holds | Font color |
 |---|---|
 | A typed number (hardcoded input) | Blue `#2F5597` |
 | A formula pointing at another sheet or workbook | Green `#008000` |
@@ -145,7 +145,7 @@ pushes it to the left edge of the cell.
 Select a cell and click. A small key is inserted there showing what Input,
 Output, link and formula cells look like, using the add-in's own styles. A
 Decision row is added only if the sheet has Decision cells. Put it at the top
-of a model so anyone reading it knows the colour convention.
+of a model so anyone reading it knows the color convention.
 
 **Paste Names**
 Select a cell and click. Every named range in the workbook is listed there,
@@ -177,24 +177,24 @@ Select one or more cells containing formulas, then click. Each cell gets a comme
 **Footer**
 Click to apply a standard footer to the active sheet. No selection needed. The footer contains:
 - Left: filename and sheet name
-- Centre: your Excel username
+- Center: your Excel username
 - Right: current date and time (printed at time of printing)
 
 **Grid and Headings**
-Click to apply standard print settings to the active sheet. Sets gridlines on, row/column headings on, comments printed in place, and horizontally centred. No selection needed.
+Click to apply standard print settings to the active sheet. Sets gridlines on, row/column headings on, comments printed in place, and horizontally centered. No selection needed.
 
 **List Formulas**
 Click to create a new sheet in the current workbook listing every formula on the active sheet. The new sheet shows the cell address, formula text, and current value for each formula cell. Column widths are auto-fitted.
 
 **Quick Map**
-Click to create a new sheet showing a colour-coded map of the active sheet. Each cell is marked with a letter in the same position as the original, and a key sits to the right of the map:
+Click to create a new sheet showing a color-coded map of the active sheet. Each cell is marked with a letter in the same position as the original, and a key sits to the right of the map:
 
 | Letter | Means | Looks like |
 |---|---|---|
 | **N** | Typed number | Cream, blue letter (like Input cells) |
-| **F** | Formula | Light grey |
+| **F** | Formula | Light gray |
 | **L** | Formula linking to another sheet or workbook | Pale green, green letter |
-| **T** | Text | Plain, grey letter |
+| **T** | Text | Plain, gray letter |
 | **H** | Formula with a number typed into it, e.g. `=B4*1.05` | **Orange, bold** |
 
 **H** is the one to look at. A number typed into a formula doesn't update when

@@ -8,21 +8,21 @@
         <group id="grpFormatting" label="Format">
           <button id="btnFormatInput"
                   label="Input"
-                  imageMso="CellStyleInput"
+                  image="icoInput"
                   size="large"
                   onAction="rbFormatAsInput"
                   screentip="Format as Input (Ctrl+Shift+I)"
                   supertip="Hardcoded inputs: cream fill, blue font, right-aligned, gold bar on the left." />
           <button id="btnFormatOutput"
                   label="Output"
-                  imageMso="CellStyleOutput"
+                  image="icoOutput"
                   size="large"
                   onAction="rbFormatAsOutput"
                   screentip="Format as Output (Ctrl+Shift+O)"
-                  supertip="Key results: blue-grey fill, bold, slate bar on the left. Also bolds the row label." />
+                  supertip="Key results: blue-gray fill, bold, slate bar on the left. Also bolds the row label." />
           <button id="btnFormatDecision"
                   label="Decision"
-                  imageMso="CellStyleGood"
+                  image="icoDecision"
                   onAction="rbFormatAsDecision"
                   screentip="Format as Decision Variable (Ctrl+Shift+D)"
                   supertip="Decision variables (e.g. Solver changing cells): pale green fill, green bar on the left." />
@@ -31,29 +31,14 @@
                   imageMso="TableStylesGallery"
                   onAction="rbFormatAsSectionHeader"
                   screentip="Format as Section Header"
-                  supertip="Select the header row across the label and value columns. Blue-grey band, bold slate text." />
+                  supertip="Select the header row across the label and value columns. Blue-gray band, bold slate text." />
           <button id="btnTotal"
                   label="Total"
                   imageMso="BorderTopAndDoubleBottom"
                   onAction="rbFormatAsTotal"
                   screentip="Format as Total"
                   supertip="Thin line above, double line below." />
-          <button id="btnCleanLabels"
-                  label="Clean Labels"
-                  imageMso="ClearFormats"
-                  onAction="rbCleanLabels"
-                  screentip="Clean Labels"
-                  supertip="Removes fill, borders, bold and colour from label cells, left-aligns them and trims stray spaces." />
-        </group>
-
-        <group id="grpNumbers" label="Numbers">
-          <button id="btnColorCode"
-                  label="Colour Code"
-                  imageMso="FontColorPicker"
-                  size="large"
-                  onAction="rbColorCode"
-                  screentip="Colour-code the selection"
-                  supertip="Typed numbers blue, links to other sheets green, other formulas black. Text is left alone." />
+          <separator id="sepFormat" />
           <menu id="mnuNumberFormat"
                 label="Number Format"
                 imageMso="CommaStyle"
@@ -65,22 +50,41 @@
             <button id="btnFmtCount"   label="Count   1,235"    tag="count"   onAction="rbNumberFormat" />
             <button id="btnFmtPercent" label="Percent   12.5%"  tag="percent" onAction="rbNumberFormat" imageMso="PercentStyle" />
           </menu>
+          <button id="btnColorCode"
+                  label="Color Code"
+                  imageMso="FontColorPicker"
+                  onAction="rbColorCode"
+                  screentip="Color Code"
+                  supertip="Typed numbers blue, links to other sheets green, other formulas black. Text is left alone. With one cell selected it colors the whole sheet; select a range to limit it." />
+          <button id="btnCleanLabels"
+                  label="Clean Labels"
+                  imageMso="ClearFormats"
+                  onAction="rbCleanLabels"
+                  screentip="Clean Labels"
+                  supertip="Removes fill, borders, bold and color from label cells, left-aligns them and trims stray spaces." />
         </group>
 
         <group id="grpDocument" label="Document">
+          <button id="btnFormulaComment"
+                  label="Formula Comment"
+                  imageMso="ReviewShowAllComments"
+                  size="large"
+                  onAction="rbFormulaComment"
+                  screentip="Formula Comment"
+                  supertip="Adds each selected cell's formula as a comment." />
           <button id="btnQuickMap"
                   label="Quick Map"
                   imageMso="ConditionalFormattingColorScalesGallery"
                   size="large"
                   onAction="rbQuickMap"
                   screentip="Quick Map"
-                  supertip="Colour-coded map of the sheet on a new sheet: N typed number, F formula, L link to another sheet, T text, H number typed inside a formula." />
+                  supertip="Color-coded map of the sheet on a new sheet: N typed number, F formula, L link to another sheet, T text, H number typed inside a formula." />
           <button id="btnLegend"
                   label="Legend"
                   imageMso="ChartLegend"
                   onAction="rbLegend"
                   screentip="Insert Legend"
-                  supertip="Inserts a key to the colour system at the selected cell. Decision appears only if the sheet uses it." />
+                  supertip="Inserts a key to the color system at the selected cell. Decision appears only if the sheet uses it." />
           <button id="btnPasteNames"
                   label="Paste Names"
                   imageMso="NameManager"
@@ -93,12 +97,6 @@
                   onAction="rbListFormulas"
                   screentip="List Formulas"
                   supertip="Creates a new sheet listing every formula on the current sheet." />
-          <button id="btnFormulaComment"
-                  label="Formula Comment"
-                  imageMso="ReviewShowAllComments"
-                  onAction="rbFormulaComment"
-                  screentip="Formula Comment"
-                  supertip="Adds each selected cell's formula as a comment." />
         </group>
 
         <group id="grpSheet" label="Sheet">
@@ -119,7 +117,7 @@
                   imageMso="PrintGridlines"
                   onAction="rbGridHeadings"
                   screentip="Grid and Headings"
-                  supertip="Print settings: gridlines, row and column headings, comments in place, centred." />
+                  supertip="Print settings: gridlines, row and column headings, comments in place, centered." />
         </group>
 
       </tab>
