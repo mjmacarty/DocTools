@@ -118,7 +118,7 @@ Click any single cell and click **Color Code** to color the whole sheet, or sele
 | Cell holds | Font color |
 |---|---|
 | A typed number (hardcoded input) | Blue `#2F5597` |
-| A formula pointing at another sheet or workbook, including through a named cell that lives on another sheet (`=GrowthRate`) | Green `#008000` |
+| A formula pointing at another sheet or workbook, including through a named cell or Excel table that lives on another sheet (`=GrowthRate`, `=SalesTable[Units]`) | Green `#008000` |
 | Any other formula | Black |
 
 Text and empty cells are left alone, and so are Section Header bands, so their white text stays readable.
@@ -193,7 +193,7 @@ Click to create a new sheet showing a color-coded map of the active sheet. Each 
 |---|---|---|
 | **N** | Typed number | Cream, blue letter (like Input cells) |
 | **F** | Formula | Light gray |
-| **L** | Formula linking to another sheet or workbook (directly or through a name) | Pale green, green letter |
+| **L** | Formula linking to another sheet or workbook (directly, or through a name or table) | Pale green, green letter |
 | **T** | Text | Plain, gray letter |
 | **H** | Formula with a number typed into it, e.g. `=B4*1.05` | **Orange, bold** |
 

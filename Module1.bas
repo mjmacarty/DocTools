@@ -475,9 +475,10 @@ End Function
 
 Private Function OtherSheetNames(ws As Worksheet) As Collection
 ' The names a formula on ws could use that point to a different sheet or
-' workbook. Names holding a constant (TaxRate = 0.21) are not links.
+' workbook: named ranges, plus Excel tables that sit on other sheets
+' (=SalesTable[Units]). Names holding a constant (TaxRate = 0.21) are not links.
     Dim result As New Collection, nm As Name, rng As Range
-    Dim shortName As String, p As Long
+    Dim shortName As String, p As Long, sh As Worksheet, tbl As ListObject
     For Each nm In ws.Parent.Names
         If nm.Visible And InStr(nm.Name, "_xlnm.") = 0 _
                       And InStr(nm.Name, "_FilterDatabase") = 0 Then
@@ -507,6 +508,14 @@ Private Function OtherSheetNames(ws As Worksheet) As Collection
             End If
         End If
     Next nm
+
+    For Each sh In ws.Parent.Worksheets
+        If sh.Name <> ws.Name Then
+            For Each tbl In sh.ListObjects
+                result.Add tbl.Name
+            Next tbl
+        End If
+    Next sh
     Set OtherSheetNames = result
 End Function
 
