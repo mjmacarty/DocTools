@@ -16,11 +16,14 @@
 | Clean Labels | Resets label cells to plain, left-aligned text |
 | Colour Code | Typed numbers blue, cross-sheet links green, other formulas black |
 | Number Format | Money, Rate/Price, Count and Percent formats; negatives in parentheses, zeros as – |
+| Legend | Inserts a key to the colour system at the selected cell |
+| Paste Names | Lists every named range at the selected cell, with live values |
+| Sheet Setup | Gridlines off, spacer column A, panes frozen at the selected cell |
 | Formula Comment | Adds each cell's formula as a comment — useful for documentation |
 | Footer | Applies a standard footer: filename/sheet, username, date/time |
 | Grid and Headings | Sets print settings: gridlines, row/column headings, centered |
 | List Formulas | Creates a new sheet listing all formulas on the current sheet |
-| Quick Map | Creates a colour-coded sheet map: F=formula, T=text, N=number |
+| Quick Map | Creates a colour-coded sheet map and flags numbers typed into formulas |
 | Formula Functions | Worksheet functions: GetFormula, GetFormulaT, GetFormulaD, ShowFormula |
 | Cross-platform | Works on Excel for Windows and Mac (Excel 365) |
 
@@ -76,6 +79,15 @@ Follow the same steps as Option A above.
 
 ## How to Use
 
+The **Doc Tools** tab has four groups. Large buttons are the everyday ones.
+
+| Group | Large | Small |
+|---|---|---|
+| Format | Input, Output | Decision, Section Header, Total, Clean Labels |
+| Numbers | Colour Code, Number Format | |
+| Document | Quick Map | Legend, Paste Names, List Formulas, Formula Comment |
+| Sheet | | Sheet Setup, Footer, Grid and Headings |
+
 ### Formatting Buttons
 
 Every formatting button works on the cells you select — nothing guesses which
@@ -127,7 +139,37 @@ line up with the parentheses.
 The `$` sits right next to the number, unlike Excel's Accounting format, which
 pushes it to the left edge of the cell.
 
-### Utility Buttons
+### Document and Sheet Buttons
+
+**Legend**
+Select a cell and click. A small key is inserted there showing what Input,
+Output, link and formula cells look like, using the add-in's own styles. A
+Decision row is added only if the sheet has Decision cells. Put it at the top
+of a model so anyone reading it knows the colour convention.
+
+**Paste Names**
+Select a cell and click. Every named range in the workbook is listed there,
+sorted by name:
+
+| Name | Refers to | Value |
+|---|---|---|
+| GrowthRate | =Inputs!$C$4 | 5.0% |
+| TaxRate | =Inputs!$C$5 | 21.0% |
+
+The Value column is live (each cell is a formula such as `=GrowthRate`), so it
+stays current as the model changes. Multi-cell ranges show their size instead
+of a value. Excel's hidden internal names (print areas, filters) are skipped.
+Same idea as Formulas → Use in Formula → Paste Names → Paste List, without the
+hunting.
+
+**Sheet Setup**
+Select the first cell below and to the right of your headers (for example C5),
+then click:
+- gridlines off
+- column A narrowed to a spacer (left alone if column A has anything in it)
+- panes frozen at the selected cell, so headers stay visible (select A1 to unfreeze)
+- zoom 100%
+
 
 **Formula Comment**
 Select one or more cells containing formulas, then click. Each cell gets a comment showing its formula — useful for printing or sharing models where you want the logic visible without clicking into cells.
@@ -209,6 +251,9 @@ If you improve it, consider sharing your changes!
 
 **Doc Tools tab doesn't appear after installation**
 → Make sure the add-in is checked in File → Options → Add-ins → Excel Add-ins. Also try closing and fully restarting Excel.
+
+**Legend or Paste Names asks to overwrite cells**
+→ The block it needs already has content. Click Cancel, select an empty area, and try again.
 
 **Formula Comment does nothing**
 → Make sure you have selected cells that actually contain formulas. The macro skips cells with plain values.

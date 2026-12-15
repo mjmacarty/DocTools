@@ -112,6 +112,18 @@ Public Sub rbQuickMap(control As IRibbonControl)
     QuickMap
 End Sub
 
+Public Sub rbLegend(control As IRibbonControl)
+    InsertLegend
+End Sub
+
+Public Sub rbPasteNames(control As IRibbonControl)
+    PasteNames
+End Sub
+
+Public Sub rbSheetSetup(control As IRibbonControl)
+    SheetSetup
+End Sub
+
 '==============================================================================
 ' MODEL FORMATTING
 '==============================================================================
@@ -435,6 +447,227 @@ Private Sub ReportError(what As String)
     MsgBox what & " could not be applied:" & vbCrLf & Err.Description & _
            vbCrLf & vbCrLf & "If the sheet is protected, unprotect it first.", _
            vbExclamation, "Doc Tools"
+End Sub
+
+'==============================================================================
+' DOCUMENT AND SHEET SETUP
+'==============================================================================
+Sub InsertLegend()
+'
+' Inserts a key to the colour system at the selected cell: a styled sample
+' cell and a description for each cell type. The Decision row is included
+' only when the sheet has Decision-styled cells.
+'
+    If Not SelectionIsRange() Then Exit Sub
+    On Error GoTo Failed
+
+    Dim anchor As Range, r As Long, rowCount As Long, showDecision As Boolean
+    Set anchor = ActiveCell
+    showDecision = SheetUsesFill(ActiveSheet, DECISION_FILL)
+    rowCount = 5 + IIf(showDecision, 1, 0)
+
+    If Not OkToOverwrite(anchor.Resize(rowCount, 2)) Then Exit Sub
+    Application.ScreenUpdating = False
+
+    anchor.Value = "Key"
+    anchor.Font.Bold = True
+    r = 1
+    AddLegendRow anchor.Offset(r, 0), "Input", "Typed assumption: change these": r = r + 1
+    AddLegendRow anchor.Offset(r, 0), "Output", "Key result": r = r + 1
+    If showDecision Then
+        AddLegendRow anchor.Offset(r, 0), "Decision", "Decision variable (Solver changing cell)": r = r + 1
+    End If
+    AddLegendRow anchor.Offset(r, 0), "Link", "Pulled from another sheet": r = r + 1
+    AddLegendRow anchor.Offset(r, 0), "Formula", "Calculated"
+
+    Application.ScreenUpdating = True
+    Exit Sub
+Failed:
+    ReportError "Legend"
+End Sub
+
+Private Sub AddLegendRow(sample As Range, kind As String, description As String)
+    sample.Value = kind
+    Select Case kind
+        Case "Input"
+            ApplyBarStyle sample, INPUT_FILL, INPUT_FONT, False, INPUT_BAR, INPUT_LINE
+        Case "Output"
+            ApplyBarStyle sample, OUTPUT_FILL, OUTPUT_FONT, True, OUTPUT_BAR, OUTPUT_LINE
+        Case "Decision"
+            ApplyBarStyle sample, DECISION_FILL, DECISION_FONT, False, DECISION_BAR, DECISION_LINE
+        Case "Link"
+            sample.Font.Color = HexRGB(LINK_FONT)
+        Case "Formula"
+            sample.Font.Color = HexRGB(FORMULA_FONT)
+    End Select
+    sample.HorizontalAlignment = xlRight
+    With sample.Offset(0, 1)
+        .Value = description
+        .HorizontalAlignment = xlLeft
+    End With
+End Sub
+
+Private Function SheetUsesFill(ws As Worksheet, fillHex As String) As Boolean
+' True if any typed number on the sheet has this fill colour.
+' Decision cells hold typed numbers, so only those are checked (fast).
+    Dim numbers As Range, cell As Range, target As Long
+    target = HexRGB(fillHex)
+    On Error Resume Next
+    Set numbers = ws.Cells.SpecialCells(xlConstants, xlNumbers)
+    On Error GoTo 0
+    If numbers Is Nothing Then Exit Function
+    For Each cell In numbers.Cells
+        If cell.Interior.Color = target Then
+            SheetUsesFill = True
+            Exit Function
+        End If
+    Next cell
+End Function
+
+Sub PasteNames()
+'
+' Lists the workbook's named ranges at the selected cell: name, what it
+' refers to, and a live value (a formula such as =GrowthRate, so it stays
+' current). Sorted by name. Hidden and Excel-internal names are skipped.
+'
+    If Not SelectionIsRange() Then Exit Sub
+    On Error GoTo Failed
+
+    Dim nm As Name, nameCount As Long, i As Long, j As Long
+    Dim nameList() As String, refList() As String, tmp As String
+
+    ' Collect the names worth showing
+    ReDim nameList(1 To ActiveWorkbook.Names.Count + 1)
+    ReDim refList(1 To ActiveWorkbook.Names.Count + 1)
+    For Each nm In ActiveWorkbook.Names
+        If nm.Visible And InStr(nm.Name, "_xlnm.") = 0 _
+                      And InStr(nm.Name, "_FilterDatabase") = 0 Then
+            nameCount = nameCount + 1
+            nameList(nameCount) = nm.Name
+            refList(nameCount) = nm.RefersTo
+        End If
+    Next nm
+
+    If nameCount = 0 Then
+        MsgBox "This workbook has no named ranges.", vbInformation, "Doc Tools"
+        Exit Sub
+    End If
+
+    ' Sort by name, ignoring case (insertion sort: lists are short)
+    For i = 2 To nameCount
+        For j = i To 2 Step -1
+            If LCase$(nameList(j)) >= LCase$(nameList(j - 1)) Then Exit For
+            tmp = nameList(j): nameList(j) = nameList(j - 1): nameList(j - 1) = tmp
+            tmp = refList(j): refList(j) = refList(j - 1): refList(j - 1) = tmp
+        Next j
+    Next i
+
+    Dim anchor As Range
+    Set anchor = ActiveCell
+    If Not OkToOverwrite(anchor.Resize(nameCount + 1, 3)) Then Exit Sub
+    Application.ScreenUpdating = False
+
+    anchor.Resize(1, 3).Value = Array("Name", "Refers to", "Value")
+    With anchor.Resize(1, 3)
+        .Font.Bold = True
+        .Borders(xlEdgeBottom).LineStyle = xlContinuous
+        .Borders(xlEdgeBottom).Weight = xlThin
+    End With
+
+    For i = 1 To nameCount
+        anchor.Offset(i, 0).Value = nameList(i)
+        anchor.Offset(i, 1).Value = "'" & refList(i)
+        WriteNameValue anchor.Offset(i, 2), nameList(i), refList(i)
+    Next i
+
+    WidenToFit anchor.Resize(nameCount + 1, 3)
+    Application.ScreenUpdating = True
+    Exit Sub
+Failed:
+    ReportError "Paste Names"
+End Sub
+
+Private Sub WriteNameValue(target As Range, nameText As String, refText As String)
+' A live =Name formula for single cells and constants. Ranges and LAMBDA
+' functions can't show as one value, so they get a short note instead.
+    Dim rng As Range
+    If UCase$(Left$(refText, 8)) = "=LAMBDA(" Then
+        target.Value = "(function)"
+        Exit Sub
+    End If
+
+    On Error Resume Next
+    Set rng = ActiveWorkbook.Names(nameText).RefersToRange
+    On Error GoTo 0
+
+    If Not rng Is Nothing Then
+        If rng.Cells.Count > 1 Then
+            target.Value = "(" & rng.Rows.Count & " x " & rng.Columns.Count & " range)"
+            Exit Sub
+        End If
+        target.NumberFormat = rng.NumberFormat
+    End If
+    target.Formula = "=" & nameText
+    target.HorizontalAlignment = xlRight
+End Sub
+
+Sub SheetSetup()
+'
+' Standard model-sheet layout:
+'   - gridlines off
+'   - column A narrowed to a spacer (skipped if column A has anything in it)
+'   - panes frozen at the selected cell, like Excel's Freeze Panes
+'     (select A1 to unfreeze)
+'   - zoom 100%
+'
+    If Not SelectionIsRange() Then Exit Sub
+    On Error GoTo Failed
+
+    Dim note As String, freezeAt As Range
+    Set freezeAt = ActiveCell
+
+    With ActiveWindow
+        .DisplayGridlines = False
+        .Zoom = 100
+        .FreezePanes = False
+        If freezeAt.Address <> "$A$1" Then
+            .ScrollRow = 1
+            .ScrollColumn = 1
+            freezeAt.Select
+            .FreezePanes = True
+        End If
+    End With
+
+    If Application.WorksheetFunction.CountA(ActiveSheet.Columns(1)) = 0 Then
+        ActiveSheet.Columns(1).ColumnWidth = 2
+    Else
+        note = vbCrLf & vbCrLf & "Column A has content, so it was left at its current width."
+    End If
+
+    If Len(note) > 0 Then MsgBox "Sheet set up." & note, vbInformation, "Doc Tools"
+    Exit Sub
+Failed:
+    ReportError "Sheet Setup"
+End Sub
+
+Private Function OkToOverwrite(target As Range) As Boolean
+    If Application.WorksheetFunction.CountA(target) = 0 Then
+        OkToOverwrite = True
+    Else
+        OkToOverwrite = (MsgBox("Some cells in " & target.Address(False, False) & _
+            " already have content. Overwrite them?", _
+            vbQuestion + vbOKCancel, "Doc Tools") = vbOK)
+    End If
+End Function
+
+Private Sub WidenToFit(rng As Range)
+' AutoFit, but never make a column narrower than it already was.
+    Dim col As Range, before As Double
+    For Each col In rng.Columns
+        before = col.EntireColumn.ColumnWidth
+        col.Columns.AutoFit
+        If col.EntireColumn.ColumnWidth < before Then col.EntireColumn.ColumnWidth = before
+    Next col
 End Sub
 
 '==============================================================================

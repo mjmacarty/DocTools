@@ -3,7 +3,9 @@
     <tabs>
       <tab id="tabDocTools" label="Doc Tools">
 
-        <group id="grpFormatting" label="Model Formatting">
+        <!-- Large buttons: used every session. Small buttons stack three to a column. -->
+
+        <group id="grpFormatting" label="Format">
           <button id="btnFormatInput"
                   label="Input"
                   imageMso="CellStyleInput"
@@ -21,35 +23,30 @@
           <button id="btnFormatDecision"
                   label="Decision"
                   imageMso="CellStyleGood"
-                  size="large"
                   onAction="rbFormatAsDecision"
                   screentip="Format as Decision Variable (Ctrl+Shift+D)"
                   supertip="Decision variables (e.g. Solver changing cells): pale green fill, green bar on the left." />
-          <separator id="sepFormatting" />
           <button id="btnSectionHeader"
                   label="Section Header"
                   imageMso="TableStylesGallery"
-                  size="large"
                   onAction="rbFormatAsSectionHeader"
                   screentip="Format as Section Header"
                   supertip="Select the header row across the label and value columns. Blue-grey band, bold slate text." />
           <button id="btnTotal"
                   label="Total"
                   imageMso="BorderTopAndDoubleBottom"
-                  size="large"
                   onAction="rbFormatAsTotal"
                   screentip="Format as Total"
                   supertip="Thin line above, double line below." />
           <button id="btnCleanLabels"
                   label="Clean Labels"
                   imageMso="ClearFormats"
-                  size="large"
                   onAction="rbCleanLabels"
                   screentip="Clean Labels"
                   supertip="Removes fill, borders, bold and colour from label cells, left-aligns them and trims stray spaces." />
         </group>
 
-        <group id="grpNumbers" label="Colour and Numbers">
+        <group id="grpNumbers" label="Numbers">
           <button id="btnColorCode"
                   label="Colour Code"
                   imageMso="FontColorPicker"
@@ -70,37 +67,59 @@
           </menu>
         </group>
 
-        <group id="grpUtilities" label="Utilities">
-          <button id="btnFormulaComment"
-                  label="Formula Comment"
-                  imageMso="ReviewShowAllComments"
-                  size="large"
-                  onAction="rbFormulaComment"
-                  screentip="Add formula as comment to selected cells" />
-          <button id="btnFooter"
-                  label="Footer"
-                  imageMso="HeaderFooterInsert"
-                  size="large"
-                  onAction="rbMyFooter"
-                  screentip="Add standard footer (file, sheet, date, time)" />
-          <button id="btnGridHeadings"
-                  label="Grid and Headings"
-                  imageMso="PrintGridlines"
-                  size="large"
-                  onAction="rbGridHeadings"
-                  screentip="Set standard print settings (gridlines, headings, centered)" />
-          <button id="btnListFormulas"
-                  label="List Formulas"
-                  imageMso="ShowFormulas"
-                  size="large"
-                  onAction="rbListFormulas"
-                  screentip="Create a new sheet listing all formulas on the current sheet" />
+        <group id="grpDocument" label="Document">
           <button id="btnQuickMap"
                   label="Quick Map"
                   imageMso="ConditionalFormattingColorScalesGallery"
                   size="large"
                   onAction="rbQuickMap"
-                  screentip="Create a colour-coded map of the sheet (F=formula, T=text, N=number)" />
+                  screentip="Quick Map"
+                  supertip="Colour-coded map of the sheet on a new sheet: N typed number, F formula, L link to another sheet, T text, H number typed inside a formula." />
+          <button id="btnLegend"
+                  label="Legend"
+                  imageMso="ChartLegend"
+                  onAction="rbLegend"
+                  screentip="Insert Legend"
+                  supertip="Inserts a key to the colour system at the selected cell. Decision appears only if the sheet uses it." />
+          <button id="btnPasteNames"
+                  label="Paste Names"
+                  imageMso="NameManager"
+                  onAction="rbPasteNames"
+                  screentip="Paste Names"
+                  supertip="Lists every named range at the selected cell: name, what it refers to, and a live value." />
+          <button id="btnListFormulas"
+                  label="List Formulas"
+                  imageMso="ShowFormulas"
+                  onAction="rbListFormulas"
+                  screentip="List Formulas"
+                  supertip="Creates a new sheet listing every formula on the current sheet." />
+          <button id="btnFormulaComment"
+                  label="Formula Comment"
+                  imageMso="ReviewShowAllComments"
+                  onAction="rbFormulaComment"
+                  screentip="Formula Comment"
+                  supertip="Adds each selected cell's formula as a comment." />
+        </group>
+
+        <group id="grpSheet" label="Sheet">
+          <button id="btnSheetSetup"
+                  label="Sheet Setup"
+                  imageMso="FreezePanes"
+                  onAction="rbSheetSetup"
+                  screentip="Sheet Setup"
+                  supertip="Gridlines off, column A narrowed to a spacer, panes frozen at the selected cell, zoom 100%." />
+          <button id="btnFooter"
+                  label="Footer"
+                  imageMso="HeaderFooterInsert"
+                  onAction="rbMyFooter"
+                  screentip="Footer"
+                  supertip="Standard footer: file and sheet, user name, date and time." />
+          <button id="btnGridHeadings"
+                  label="Grid and Headings"
+                  imageMso="PrintGridlines"
+                  onAction="rbGridHeadings"
+                  screentip="Grid and Headings"
+                  supertip="Print settings: gridlines, row and column headings, comments in place, centred." />
         </group>
 
       </tab>
